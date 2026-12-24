@@ -34,3 +34,9 @@ body {
   font-style: italic;
   opacity: 0.8;
 }
+
+.greeting .from {
+  margin-top: 8px;
+  color: #ffd66b;
+  font-size: clamp(0.85rem, min(3.8vw, 2.1dvh), 1.15rem);
+}
