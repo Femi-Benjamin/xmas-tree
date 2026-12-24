@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { makeGifts } from "./gifts.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
@@ -128,8 +129,15 @@ function makeRibbon() {
   return { tilt, spin, texture };
 }
 
-export default function ChristmasTree() {
+export default function ChristmasTree({ active, onSelect }) {
   const mount = useRef(null);
+  // refs let the animation loop see new props without rebuilding the scene
+  const activeRef = useRef(active);
+  const selectRef = useRef(onSelect);
+  useEffect(() => {
+    activeRef.current = active;
+    selectRef.current = onSelect;
+  }, [active, onSelect]);
 
   useEffect(() => {
     const el = mount.current;
@@ -227,6 +235,30 @@ export default function ChristmasTree() {
     const ribbon = makeRibbon();
     scene.add(ribbon.tilt);
 
+    const gifts = makeGifts();
+    scene.add(gifts.group);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const giftAt = (event) => {
+      const box = renderer.domElement.getBoundingClientRect();
+      pointer.set(
+        ((event.clientX - box.left) / box.width) * 2 - 1,
+        -((event.clientY - box.top) / box.height) * 2 + 1
+      );
+      raycaster.setFromCamera(pointer, cam);
+      return raycaster.intersectObjects(gifts.targets)[0]?.object.userData.index;
+    };
+    const onClick = (event) => {
+      const index = giftAt(event);
+      if (index !== undefined) selectRef.current(index);
+    };
+    const onMove = (event) => {
+      renderer.domElement.style.cursor = giftAt(event) === undefined ? "" : "pointer";
+    };
+    renderer.domElement.addEventListener("click", onClick);
+    renderer.domElement.addEventListener("pointermove", onMove);
+
     const resize = () => {
       const w = el.clientWidth || 1, h = el.clientHeight || 1;
       renderer.setSize(w, h);
@@ -237,6 +269,7 @@ export default function ChristmasTree() {
       cam.position.set(0, 3.8, dist);
       cam.lookAt(0, 3, 0);
       cam.updateProjectionMatrix();
+      gifts.layout(half * (dist - 1.2) * cam.aspect);
       const px = renderer.domElement.height / (2 * half);
       lights.material.uniforms.height.value = px;
       snow.material.uniforms.height.value = px;
@@ -246,10 +279,12 @@ export default function ChristmasTree() {
     resize();
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let id, start;
+    let id, start, last;
 
     const frame = (now) => {
       start ??= now;
+      const dt = Math.min((now - (last ?? now)) / 1000, 0.1);
+      last = now;
       const time = still ? 10 : (now - start) / 1000;
       for (const { obj, delay, duration } of items) {
         const s = ease((time - delay) / duration);
@@ -262,6 +297,7 @@ export default function ChristmasTree() {
       ribbon.spin.rotation.y = still ? -Math.PI / 2 : -time * 0.35;
       lights.material.uniforms.clock.value = time;
       snow.material.uniforms.clock.value = time;
+      gifts.update((now - start) / 1000, dt, activeRef.current, still);
       renderer.render(scene, cam);
       id = requestAnimationFrame(frame);
     };
@@ -275,6 +311,7 @@ export default function ChristmasTree() {
         o.material?.dispose();
       });
       floorTex.dispose();
+      gifts.texture.dispose();
       ribbon.texture.dispose();
       env.dispose();
       room.dispose();

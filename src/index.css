@@ -82,3 +82,104 @@ body {
     animation: none;
   }
 }
+
+.hint {
+  position: absolute;
+  bottom: max(16px, 3dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 18px;
+  border: 1px solid #ffd66b;
+  border-radius: 99px;
+  background: rgb(4 20 26 / 75%);
+  color: #fff4d6;
+  font: italic 0.95rem Georgia, serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* keyboard access to the 3D gifts: hidden until focused */
+.gift-keys button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift-keys button:focus-visible {
+  opacity: 1;
+}
+
+.letter {
+  width: min(92vw, 440px);
+  margin: auto auto max(16px, 3dvh);
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.letter::backdrop {
+  background: rgb(2 10 14 / 30%);
+}
+
+.rod {
+  height: 14px;
+  margin: 0 -8px;
+  border-radius: 99px;
+  background: linear-gradient(#fff0b0, #d9962b 60%, #8a5a10);
+}
+
+.paper {
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 18px 22px;
+  background: linear-gradient(90deg, #ecd9ab, #fdf4da 12% 88%, #ecd9ab);
+  color: #3d1a0e;
+  text-align: center;
+  animation: unroll 0.8s ease-out;
+}
+
+.paper blockquote {
+  margin: 0;
+  font-size: clamp(1rem, 4.4vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.paper .source {
+  margin: 14px 0;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.paper .source strong {
+  display: block;
+  color: #9e0f1e;
+  font-size: 1rem;
+}
+
+.paper button {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #9e0f1e;
+  color: #ffd66b;
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes unroll {
+  from {
+    max-height: 0;
+    padding-block: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    animation: none;
+  }
+}
