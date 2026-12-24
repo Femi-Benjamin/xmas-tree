@@ -186,9 +186,9 @@ export default function ChristmasTree() {
       cam.aspect = w / h;
       // pull back on narrow screens so the whole tree fits
       const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-      const dist = Math.max(4.1 / half, 2.8 / (half * cam.aspect));
-      cam.position.set(0, 3.8, dist);
-      cam.lookAt(0, 3, 0);
+      const dist = Math.max(4.9 / half, 2.8 / (half * cam.aspect));
+      cam.position.set(0, 4.4, dist);
+      cam.lookAt(0, 3.7, 0);
       cam.updateProjectionMatrix();
       const px = renderer.domElement.height / (2 * half);
       lights.material.uniforms.height.value = px;
