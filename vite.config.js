@@ -2,11 +2,10 @@ import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Link previews need absolute image URLs. Vercel provides the production
-// domain at build time; set SITE_URL to override it (e.g. on another host).
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL
+// Link previews need absolute image URLs. Set SITE_URL to override this
+// (e.g. if the domain changes or the site moves to another host).
 const siteUrl = (
-  process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : '')
+  process.env.SITE_URL || 'https://benjamin-xmas.vercel.app'
 ).replace(/\/$/, '')
 
 // https://vite.dev/config/
