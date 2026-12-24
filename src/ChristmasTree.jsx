@@ -28,10 +28,19 @@ function glowPoints(positions, colors, size, falling = false) {
       void main() {
         vec3 p = position;
         ${falling ? "p.y = mod(p.y - clock * 0.25, 9.0) - 1.0;" : ""}
+        ${falling ? `
         vGlow = 0.7 + 0.3 * sin(clock * 3.0 + position.x * 17.0 + position.z * 11.0);
+        ` : `
+        // position.y rises along the spiral, so it doubles as "distance up the string"
+        float lit = smoothstep(0.0, 0.25, clock * 1.6 - position.y); // switch on upwards
+        float wave = pow(0.5 + 0.5 * sin(position.y * 5.0 - clock * 6.0), 4.0); // travels up
+        float seed = fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 43758.5453);
+        float blink = smoothstep(-0.25, 0.25, sin(clock * 4.0 + seed * 6.2832));
+        vGlow = lit * min(mix(0.15, 0.8, blink) + wave, 1.0);
+        `}
         vColor = color;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = size * height / -mv.z;
+        gl_PointSize = size * height / -mv.z${falling ? "" : " * (0.8 + 0.5 * wave)"};
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
