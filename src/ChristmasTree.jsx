@@ -84,6 +84,41 @@ function makeStar() {
   }));
 }
 
+// A satin ribbon carrying the greeting, circling the tree
+function makeRibbon() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4096;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#9e0f1e";
+  ctx.fillRect(0, 0, 4096, 128);
+  ctx.fillStyle = "#ffd66b";
+  ctx.fillRect(0, 7, 4096, 6);
+  ctx.fillRect(0, 115, 4096, 6);
+  ctx.font = "bold 70px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("\u2726  MERRY CHRISTMAS  \u2726", 1024, 66, 1960);
+  ctx.fillText("\u2726  HAPPY NEW YEAR 2027  \u2726", 3072, 66, 1960);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  const geo = new THREE.CylinderGeometry(2.55, 2.55, 0.5, 128, 1, true);
+  const front = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture }));
+  const back = new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({ color: 0x5c0912, side: THREE.BackSide })
+  );
+  const spin = new THREE.Group();
+  spin.add(front, back);
+  const tilt = new THREE.Group();
+  tilt.add(spin);
+  tilt.position.y = 1.5;
+  tilt.rotation.set(0.04, 0, -0.14);
+  return { tilt, spin, texture };
+}
+
 export default function ChristmasTree() {
   const mount = useRef(null);
 
@@ -180,15 +215,18 @@ export default function ChristmasTree() {
     tree.add(star);
     items.push({ obj: star, delay: 3.2, duration: 0.8 });
 
+    const ribbon = makeRibbon();
+    scene.add(ribbon.tilt);
+
     const resize = () => {
       const w = el.clientWidth || 1, h = el.clientHeight || 1;
       renderer.setSize(w, h);
       cam.aspect = w / h;
       // pull back on narrow screens so the whole tree fits
       const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-      const dist = Math.max(4.9 / half, 2.8 / (half * cam.aspect));
-      cam.position.set(0, 4.4, dist);
-      cam.lookAt(0, 3.7, 0);
+      const dist = Math.max(4.1 / half, 2.8 / (half * cam.aspect));
+      cam.position.set(0, 3.8, dist);
+      cam.lookAt(0, 3, 0);
       cam.updateProjectionMatrix();
       const px = renderer.domElement.height / (2 * half);
       lights.material.uniforms.height.value = px;
@@ -212,6 +250,7 @@ export default function ChristmasTree() {
       const angle = still ? 0 : time * 0.35;
       tree.rotation.y = angle;
       star.rotation.y = -angle + (still ? 0 : 0.22 * Math.sin(time * 1.6));
+      ribbon.spin.rotation.y = still ? -Math.PI / 2 : -time * 0.35;
       lights.material.uniforms.clock.value = time;
       snow.material.uniforms.clock.value = time;
       renderer.render(scene, cam);
@@ -227,6 +266,7 @@ export default function ChristmasTree() {
         o.material?.dispose();
       });
       floorTex.dispose();
+      ribbon.texture.dispose();
       env.dispose();
       room.dispose();
       pmrem.dispose();
