@@ -14,7 +14,7 @@ export const messages = [
     speaker,
   },
   {
-    text: '304 God bless you. Not exactly a “Merry Christmas,” but God’s blessings of Christmas be upon you. May the Christ of Calvary hide you in Himself, blanket you, so wrap you and enshroud you in His Word, till His Word will be made flesh in you, is my prayer. God bless you.',
+    text: 'God bless you. Not exactly a “Merry Christmas,” but God’s blessings of Christmas be upon you. May the Christ of Calvary hide you in Himself, blanket you, so wrap you and enshroud you in His Word, till His Word will be made flesh in you, is my prayer. God bless you.',
     code: '61-1224',
     title: 'Sirs, We Would See Jesus',
     speaker,
