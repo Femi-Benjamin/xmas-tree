@@ -129,15 +129,17 @@ function makeRibbon() {
   return { tilt, spin, texture };
 }
 
-export default function ChristmasTree({ active, onSelect }) {
+export default function ChristmasTree({ active, onSelect, onStar }) {
   const mount = useRef(null);
   // refs let the animation loop see new props without rebuilding the scene
   const activeRef = useRef(active);
   const selectRef = useRef(onSelect);
+  const starRef = useRef(onStar);
   useEffect(() => {
     activeRef.current = active;
     selectRef.current = onSelect;
-  }, [active, onSelect]);
+    starRef.current = onStar;
+  }, [active, onSelect, onStar]);
 
   useEffect(() => {
     const el = mount.current;
@@ -238,23 +240,44 @@ export default function ChristmasTree({ active, onSelect }) {
     const gifts = makeGifts();
     scene.add(gifts.group);
 
+    // pulsing glow and a generous tap target for the star
+    const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: gifts.texture, transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    starGlow.position.set(0, 6.3, -0.2);
+    const starHit = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    starHit.position.set(0, 6.3, 0);
+    scene.add(starGlow, starHit);
+
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const giftAt = (event) => {
+    const aim = (event) => {
       const box = renderer.domElement.getBoundingClientRect();
       pointer.set(
         ((event.clientX - box.left) / box.width) * 2 - 1,
         -((event.clientY - box.top) / box.height) * 2 + 1
       );
       raycaster.setFromCamera(pointer, cam);
+    };
+    const starAt = (event) => {
+      aim(event);
+      return raycaster.intersectObject(starHit).length > 0;
+    };
+    const giftAt = (event) => {
+      aim(event);
       return raycaster.intersectObjects(gifts.targets)[0]?.object.userData.index;
     };
     const onClick = (event) => {
+      if (starAt(event)) return starRef.current();
       const index = giftAt(event);
       if (index !== undefined) selectRef.current(index);
     };
     const onMove = (event) => {
-      renderer.domElement.style.cursor = giftAt(event) === undefined ? "" : "pointer";
+      renderer.domElement.style.cursor = starAt(event) || giftAt(event) !== undefined ? "pointer" : "";
     };
     renderer.domElement.addEventListener("click", onClick);
     renderer.domElement.addEventListener("pointermove", onMove);
@@ -298,6 +321,10 @@ export default function ChristmasTree({ active, onSelect }) {
       lights.material.uniforms.clock.value = time;
       snow.material.uniforms.clock.value = time;
       gifts.update((now - start) / 1000, dt, activeRef.current, still);
+      const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(time * 3);
+      starGlow.visible = time > 3.4;
+      starGlow.scale.setScalar(1.3 + 0.8 * pulse);
+      starGlow.material.opacity = 0.35 + 0.45 * pulse;
       renderer.render(scene, cam);
       id = requestAnimationFrame(frame);
     };
